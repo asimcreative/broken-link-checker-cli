@@ -127,6 +127,21 @@ test('emits progress events', async () => {
   assert.ok(events.includes('skipped'));
 });
 
+test('follows a start URL that redirects to another origin', async () => {
+  const entry = await startServer(() => ({
+    '/': { status: 301, headers: { location: `${site.base}/about` } },
+  }));
+  try {
+    const events = [];
+    const report = await checkSite({ url: entry.base, ...fast, maxDepth: 1, onEvent: (e) => events.push(e) });
+    assert.ok(report.stats.pagesCrawled >= 2, 'links on the redirect target are crawled');
+    assert.ok(brokenUrls(report).includes('/missing'));
+    assert.deepEqual(events.find((e) => e.type === 'origin-changed'), { type: 'origin-changed', from: entry.base, to: site.base });
+  } finally {
+    await entry.close();
+  }
+});
+
 test('isMixedContent only flags http assets on https pages', () => {
   const page = 'https://example.com/';
   assert.equal(isMixedContent(page, { url: 'http://cdn.example.com/a.js', kind: 'asset' }), true);

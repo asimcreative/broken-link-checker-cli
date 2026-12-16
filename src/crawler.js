@@ -48,7 +48,9 @@ function sortRefs(list) {
 export async function checkSite(options = {}) {
   const o = { ...DEFAULTS, ...options };
   const startUrl = normalizeStartUrl(o.url);
-  const origin = originOf(startUrl);
+  // The crawl origin can change once: when the start URL redirects to
+  // another origin (http to https, or example.com to www.example.com).
+  let origin = originOf(startUrl);
   const exclude = (o.exclude || []).map(toRegExp);
   const emit = typeof o.onEvent === 'function' ? o.onEvent : () => {};
   const startedAt = new Date();
@@ -149,6 +151,13 @@ export async function checkSite(options = {}) {
     if (html === undefined) return;
 
     const pageUrl = result.finalUrl;
+    if (url === startUrl && depth === 0 && result.chain.length > 0) {
+      const target = originOf(pageUrl);
+      if (target !== origin) {
+        emit({ type: 'origin-changed', from: origin, to: target });
+        origin = target;
+      }
+    }
     if (originOf(pageUrl) !== origin || crawled.has(pageUrl)) return;
     crawled.add(pageUrl);
 

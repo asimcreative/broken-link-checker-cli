@@ -139,6 +139,8 @@ function progressLogger(stderr) {
       stderr.write(`${statusLabel(r).padEnd(4)} ${r.method.padEnd(4)} ${r.url}${r.error ? `  ${r.error}` : ''}\n`);
     } else if (event.type === 'skipped') {
       stderr.write(`SKIP      ${event.url}  (${event.reason})\n`);
+    } else if (event.type === 'origin-changed') {
+      stderr.write(`start URL redirects to ${event.to}, crawling that origin\n`);
     } else if (event.type === 'crawl-delay') {
       stderr.write(`robots.txt asks for a crawl delay, waiting ${event.ms} ms between requests\n`);
     }
