@@ -1,6 +1,6 @@
-# Reports written with --output
-report.*
-*.csv
+# Reports written with --output in the project root
+/report.*
+/*.csv
 *.log
 
 # Tooling
