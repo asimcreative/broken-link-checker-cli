@@ -29,7 +29,7 @@ function compilePattern(path) {
 }
 
 // Percent-encode characters that a server would see encoded, so a rule
-// written as "/café" matches the request path "/caf%C3%A9".
+// written as "/caf\u00e9" matches the request path "/caf%C3%A9".
 function encodePath(path) {
   return path.replace(/[^\x21-\x7e]/g, (ch) => encodeURIComponent(ch));
 }
@@ -40,7 +40,7 @@ export function parseRobots(text) {
   let current = null;
   let collectingAgents = false;
 
-  const body = String(text ?? '').slice(0, MAX_ROBOTS_BYTES).replace(/^﻿/, '');
+  const body = String(text ?? '').slice(0, MAX_ROBOTS_BYTES).replace(/^\uFEFF/, '');
   for (const rawLine of body.split(/\r\n|\r|\n/)) {
     const line = rawLine.replace(/#.*$/, '').trim();
     if (!line) continue;

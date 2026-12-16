@@ -83,7 +83,7 @@ test('groups for the same agent are merged', () => {
 });
 
 test('/robots.txt is always allowed and rules match encoded paths', () => {
-  const robots = new RobotsTxt('User-agent: *\nDisallow: /\nAllow: /café\n');
+  const robots = new RobotsTxt('User-agent: *\nDisallow: /\nAllow: /caf\u00e9\n');
   assert.equal(robots.isAllowed(url('/robots.txt'), UA), true);
   assert.equal(robots.isAllowed(url('/caf%C3%A9'), UA), true);
   assert.equal(robots.isAllowed(url('/other'), UA), false);
