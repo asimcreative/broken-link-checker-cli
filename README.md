@@ -7,7 +7,6 @@ that reference them.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-brightgreen)
 
 ```text
 $ broken-link-checker-cli https://localhost:8443/
@@ -82,6 +81,8 @@ runs the same on a laptop, a cron job on a cPanel server or a CI pipeline.
 - **Exit code 1 when anything is broken**, so cron and CI can act on it.
 - **Zero dependencies**: Node.js 20+ built-ins only (`fetch`,
   `util.parseArgs`, `node:test`).
+
+Run the tests with `npm test`.
 
 ## Install
 
@@ -217,8 +218,10 @@ pages are listed per URL.
 `Redirect loop`, `Invalid URL`, ...).
 
 **csv** has one row per broken URL and referring page, so it can be sorted
-and filtered in a spreadsheet. Cells that could be read as formulas are
-escaped.
+and filtered in a spreadsheet. Cells that start with `=`, `+`, `-`, `@`, a
+tab or a carriage return get a leading `'`, so Excel, LibreOffice and Google
+Sheets show them as text instead of running them as formulas (a crawled page
+controls its own URLs and link text).
 
 ```text
 type,status,url,final_url,error,found_on,tag,attr

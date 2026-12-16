@@ -106,7 +106,7 @@ test('--help and --version', async () => {
   assert.match(io.out, /Usage:\n  broken-link-checker-cli <url> \[options\]/);
   const v = capture();
   assert.equal(await main(['-v'], v), 0);
-  assert.equal(v.out, '1.0.0\n');
+  assert.equal(v.out, '1.0.1\n');
 });
 
 test('parseCli applies defaults', () => {

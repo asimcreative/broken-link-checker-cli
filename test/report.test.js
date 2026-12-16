@@ -85,6 +85,22 @@ test('csv has one row per referrer and escapes values', () => {
   assert.match(tricky, /,'=cmd,/);
 });
 
+test('csv defuses every formula trigger (= + - @ tab CR) in every column', () => {
+  const triggers = ['=', '+', '-', '@', '\t', '\r'];
+  for (const ch of triggers) {
+    const value = `${ch}HYPERLINK("http://evil.example")`;
+    const item = { url: value, finalUrl: value, status: null, error: value, referrers: [{ page: value, tag: value, attr: value }] };
+    const csv = formatCsv({ ...report, broken: [item], redirects: [], mixedContent: [], skipped: [] });
+    const row = csv.trimEnd().split('\r\n').slice(1).join('\r\n');
+    const cell = `'${value}`;
+    const expected = /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
+    assert.equal(row, ['broken', '', expected, expected, expected, expected, expected, expected].join(','), JSON.stringify(ch));
+  }
+  // Plain values are left alone.
+  const plain = formatCsv({ ...report, broken: [{ ...report.broken[0], error: 'Timeout after 10000 ms', referrers: [] }], redirects: [], mixedContent: [], skipped: [] });
+  assert.match(plain, /,Timeout after 10000 ms,/);
+});
+
 test('markdown renders tables and escapes pipes', () => {
   const text = formatMarkdown({ ...report, broken: [{ ...report.broken[0], url: 'https://example.com/a|b' }] });
   assert.match(text, /^# Link check report/);
