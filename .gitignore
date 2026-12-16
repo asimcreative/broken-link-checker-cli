@@ -1,0 +1,12 @@
+# Reports written with --output
+report.*
+*.csv
+*.log
+
+# Tooling
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

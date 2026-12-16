@@ -1,0 +1,49 @@
+{
+  "name": "broken-link-checker-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI that crawls a website and finds broken links, broken images, scripts and stylesheets, redirect chains and mixed content. Table, JSON, CSV and Markdown reports for cron and CI.",
+  "type": "module",
+  "bin": {
+    "broken-link-checker-cli": "bin/broken-link-checker-cli.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/broken-link-checker-cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "broken-links",
+    "link-checker",
+    "dead-links",
+    "404",
+    "crawler",
+    "seo",
+    "mixed-content",
+    "redirects",
+    "website-audit",
+    "cli"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://github.com/asimcreative/broken-link-checker-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/broken-link-checker-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/broken-link-checker-cli/issues"
+  }
+}
