@@ -9,24 +9,44 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Errors where a second request with another method cannot help.
 const FATAL_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH']);
 
+const TLS_MESSAGES = {
+  CERT_HAS_EXPIRED: 'TLS certificate has expired',
+  DEPTH_ZERO_SELF_SIGNED_CERT: 'Self-signed TLS certificate',
+  SELF_SIGNED_CERT_IN_CHAIN: 'Self-signed certificate in the TLS chain',
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: 'Incomplete TLS certificate chain',
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: 'Incomplete TLS certificate chain',
+  ERR_TLS_CERT_ALTNAME_INVALID: 'TLS certificate does not match the host name',
+  ERR_SSL_WRONG_VERSION_NUMBER: 'TLS handshake failed (is the site served over plain http?)',
+};
+
+/** Short, single-line description of a fetch failure. */
 export function describeError(err, timeout) {
   if (!err) return 'Unknown error';
-  if (err.name === 'TimeoutError' || err.name === 'AbortError') {
-    return `Timeout after ${timeout} ms`;
+  if (err.name === 'TimeoutError' || err.name === 'AbortError') return `Timeout after ${timeout} ms`;
+  let cause = err.cause;
+  // Happy-eyeballs connections fail with an AggregateError (IPv6 + IPv4).
+  if (cause && Array.isArray(cause.errors) && cause.errors.length > 0) cause = cause.errors[0];
+  const firstLine = (text) => String(text || '').split('\n')[0].trim();
+  if (!cause) return firstLine(err.message) || String(err);
+  switch (cause.code) {
+    case 'ENOTFOUND':
+    case 'EAI_AGAIN':
+      return `DNS lookup failed (${cause.hostname || 'host not found'})`;
+    case 'ECONNREFUSED':
+      return 'Connection refused';
+    case 'ECONNRESET':
+      return 'Connection reset';
+    case 'ETIMEDOUT':
+    case 'UND_ERR_CONNECT_TIMEOUT':
+      return 'Connection timed out';
+    case 'EHOSTUNREACH':
+    case 'ENETUNREACH':
+      return 'Host unreachable';
+    default:
+      if (TLS_MESSAGES[cause.code]) return TLS_MESSAGES[cause.code];
+      if (cause.code) return `${cause.code}: ${firstLine(cause.message)}`.replace(/: $/, '');
+      return firstLine(cause.message) || firstLine(err.message);
   }
-  if (err.code === 'REDIRECT_LOOP' || err.code === 'TOO_MANY_REDIRECTS' || err.code === 'BAD_REDIRECT') {
-    return err.message;
-  }
-  const cause = err.cause;
-  if (cause) {
-    const code = cause.code ? `${cause.code}` : '';
-    const message = cause.message && cause.message !== code ? cause.message : '';
-    if (cause.code === 'ENOTFOUND') return `DNS lookup failed (${cause.hostname || 'host not found'})`;
-    if (cause.code === 'ECONNREFUSED') return 'Connection refused';
-    if (cause.code === 'ECONNRESET') return 'Connection reset';
-    return [code, message].filter(Boolean).join(': ') || err.message;
-  }
-  return err.message || String(err);
 }
 
 function errorCode(err) {

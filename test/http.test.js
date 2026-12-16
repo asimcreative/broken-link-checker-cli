@@ -120,3 +120,16 @@ test('fetchText returns status and body', async () => {
   assert.deepEqual(await http.fetchText(`${server.base}/ok`), { status: 200, text: 'fine' });
   assert.equal((await http.fetchText(`${server.base}/missing`)).status, 404);
 });
+
+test('describeError gives short single-line messages', async () => {
+  const { describeError } = await import('../src/http.js');
+  const wrap = (cause) => Object.assign(new TypeError('fetch failed'), { cause });
+  const timeout = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+  assert.equal(describeError(timeout, 5000), 'Timeout after 5000 ms');
+  assert.equal(describeError(wrap(Object.assign(new Error('getaddrinfo ENOTFOUND nope.example'), { code: 'ENOTFOUND', hostname: 'nope.example' }))), 'DNS lookup failed (nope.example)');
+  assert.equal(describeError(wrap(new AggregateError([Object.assign(new Error('connect ECONNREFUSED ::1:80'), { code: 'ECONNREFUSED' })]))), 'Connection refused');
+  assert.equal(describeError(wrap(Object.assign(new Error('certificate has expired'), { code: 'CERT_HAS_EXPIRED' }))), 'TLS certificate has expired');
+  assert.equal(describeError(wrap(Object.assign(new Error('line one\nline two'), { code: 'EPROTO' }))), 'EPROTO: line one');
+  assert.equal(describeError(new Error('Redirect loop')), 'Redirect loop');
+  assert.equal(describeError(new TypeError('bad port')), 'bad port');
+});
