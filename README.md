@@ -7,6 +7,7 @@ that reference them.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+[![CI](https://github.com/asimcreative/broken-link-checker-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/broken-link-checker-cli/actions/workflows/ci.yml)
 
 ```text
 $ broken-link-checker-cli https://localhost:8443/
@@ -81,8 +82,6 @@ runs the same on a laptop, a cron job on a cPanel server or a CI pipeline.
 - **Exit code 1 when anything is broken**, so cron and CI can act on it.
 - **Zero dependencies**: Node.js 20+ built-ins only (`fetch`,
   `util.parseArgs`, `node:test`).
-
-Run the tests with `npm test`.
 
 ## Install
 
