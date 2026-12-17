@@ -1,8 +1,6 @@
 # broken-link-checker-cli
 
-**Crawl a website and find every broken link, missing image, dead script or
-stylesheet, redirect chain and mixed-content warning, with the exact pages
-that reference them.**
+**Crawl a website and find every broken link, missing image, dead script or stylesheet, redirect chain and mixed-content warning, with the exact pages that reference them.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
@@ -43,45 +41,22 @@ SKIPPED BY ROBOTS.TXT (1)
 
 ## Why
 
-Links rot quietly. A page is renamed, a partner site shuts down, an image is
-deleted from the media library, a CDN URL changes, or a site moves to HTTPS
-and one hard-coded `http://` script starts triggering browser warnings. An
-agency looking after dozens of client sites finds out from the client, or
-from a search console email weeks later.
+Links rot quietly. A page is renamed, a partner site shuts down, an image is deleted from the media library, a CDN URL changes, or a site moves to HTTPS and one hard-coded `http://` script starts triggering browser warnings. An agency looking after dozens of client sites finds out from the client, or from a search console email weeks later.
 
-This tool crawls a site the way a visitor would, checks every URL it finds
-exactly once, and tells you what is broken **and where it is linked from**,
-so the fix takes minutes. It is a single command with no dependencies, so it
-runs the same on a laptop, a cron job on a cPanel server or a CI pipeline.
+This tool crawls a site the way a visitor would, checks every URL it finds exactly once, and tells you what is broken **and where it is linked from**, so the fix takes minutes. It is a single command with no dependencies, so it runs the same on a laptop, a cron job on a cPanel server or a CI pipeline.
 
 ## Features
 
-- **Crawls one site** from a start URL, staying on the same origin, with
-  limits on depth (`--max-depth`) and number of pages (`--max-pages`). If the
-  start URL redirects (http to https, bare domain to `www`), the crawl follows.
-- **Extracts** `<a href>`, `<area href>`, `<img src>`, `<img srcset>`,
-  `<source src/srcset>`, `<link href>` (plus `imagesrcset`) and
-  `<script src>`. Honours `<base href>`, decodes HTML entities, ignores
-  comments and markup inside `<script>`/`<style>`, and skips `mailto:`,
-  `tel:`, `javascript:` and fragment-only links.
-- **Checks each unique URL once**, internal and external: `HEAD` first, then
-  a `GET` fallback for servers that reject `HEAD` (common with 403, 404 and
-  405 answers that are not real).
-- **Redirects** are followed by hand and every hop is reported, so you can
-  update links that go through `301 -> 302 -> 200` chains. Redirect loops and
-  chains longer than 10 hops are reported as broken.
-- **Broken** means a 4xx/5xx status, a DNS failure, a refused or reset
-  connection, a TLS error, a timeout or an href that is not a valid URL.
-- **Mixed content**: `http://` images, scripts, stylesheets and icons loaded
-  by `https://` pages.
-- **Polite**: concurrency limit, optional delay between requests, retries
-  with backoff that honour `Retry-After`, a descriptive User-Agent, and
-  **robots.txt is obeyed by default**, including `Crawl-delay`.
-- **Reports** as a terminal table, JSON, CSV (one row per referring page) or
-  Markdown (paste into a ticket or a client email).
+- **Crawls one site** from a start URL, staying on the same origin, with limits on depth (`--max-depth`) and number of pages (`--max-pages`). If the start URL redirects (http to https, bare domain to `www`), the crawl follows.
+- **Extracts** `<a href>`, `<area href>`, `<img src>`, `<img srcset>`, `<source src/srcset>`, `<link href>` (plus `imagesrcset`) and `<script src>`. Honours `<base href>`, decodes HTML entities, ignores comments and markup inside `<script>`/`<style>`, and skips `mailto:`, `tel:`, `javascript:` and fragment-only links.
+- **Checks each unique URL once**, internal and external: `HEAD` first, then a `GET` fallback for servers that reject `HEAD` (common with 403, 404 and 405 answers that are not real).
+- **Redirects** are followed by hand and every hop is reported, so you can update links that go through `301 -> 302 -> 200` chains. Redirect loops and chains longer than 10 hops are reported as broken.
+- **Broken** means a 4xx/5xx status, a DNS failure, a refused or reset connection, a TLS error, a timeout or an href that is not a valid URL.
+- **Mixed content**: `http://` images, scripts, stylesheets and icons loaded by `https://` pages.
+- **Polite**: concurrency limit, optional delay between requests, retries with backoff that honour `Retry-After`, a descriptive User-Agent, and **robots.txt is obeyed by default**, including `Crawl-delay`.
+- **Reports** as a terminal table, JSON, CSV (one row per referring page) or Markdown (paste into a ticket or a client email).
 - **Exit code 1 when anything is broken**, so cron and CI can act on it.
-- **Zero dependencies**: Node.js 20+ built-ins only (`fetch`,
-  `util.parseArgs`, `node:test`).
+- **Zero dependencies**: Node.js 20+ built-ins only (`fetch`, `util.parseArgs`, `node:test`).
 
 ## Install
 
@@ -144,8 +119,7 @@ SKIP      https://localhost:8443/wp-admin/  (robots.txt)
 200  HEAD https://localhost:8443/img/logo.png
 ```
 
-`GET` rows are crawled pages (their HTML is parsed for more links). `HEAD`
-rows are URLs that were only checked.
+`GET` rows are crawled pages (their HTML is parsed for more links). `HEAD` rows are URLs that were only checked.
 
 ## Options
 
@@ -173,8 +147,7 @@ rows are URLs that were only checked.
 
 ## Output formats
 
-**table** (default) is shown at the top of this page. Up to five referring
-pages are listed per URL.
+**table** (default) is shown at the top of this page. Up to five referring pages are listed per URL.
 
 **json** is the full report, ready for `jq` or a dashboard:
 
@@ -212,15 +185,9 @@ pages are listed per URL.
 }
 ```
 
-`status` is `null` when no HTTP response arrived; `error` then says why
-(`Timeout after 10000 ms`, `DNS lookup failed (host)`, `Connection refused`,
-`Redirect loop`, `Invalid URL`, ...).
+`status` is `null` when no HTTP response arrived; `error` then says why (`Timeout after 10000 ms`, `DNS lookup failed (host)`, `Connection refused`, `Redirect loop`, `Invalid URL`, ...).
 
-**csv** has one row per broken URL and referring page, so it can be sorted
-and filtered in a spreadsheet. Cells that start with `=`, `+`, `-`, `@`, a
-tab or a carriage return get a leading `'`, so Excel, LibreOffice and Google
-Sheets show them as text instead of running them as formulas (a crawled page
-controls its own URLs and link text).
+**csv** has one row per broken URL and referring page, so it can be sorted and filtered in a spreadsheet. Cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading `'`, so Excel, LibreOffice and Google Sheets show them as text instead of running them as formulas (a crawled page controls its own URLs and link text).
 
 ```text
 type,status,url,final_url,error,found_on,tag,attr
@@ -320,25 +287,12 @@ console.log(formatReport(report, 'markdown'));
 
 ## How it works
 
-1. robots.txt for the start origin is fetched. Rules are matched per
-   [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): the group for this
-   tool's product token (`broken-link-checker-cli`) wins over `*`, `*` and
-   `$` patterns are supported, and the longest matching rule decides (Allow
-   wins a tie). robots.txt of every external host is read the same way
-   before its links are checked. Disallowed URLs are listed as skipped, not
-   as broken.
-2. The start page is fetched with GET. Every page on the same origin that is
-   linked with `<a>`/`<area>` (or `<link rel=canonical/alternate>`) is
-   crawled the same way, in the order links are found, until `--max-depth` or `--max-pages`
-   is reached.
-3. Every other URL (images, scripts, stylesheets, external pages, pages past
-   the limits) is checked once with HEAD, then GET if HEAD fails.
+1. robots.txt for the start origin is fetched. Rules are matched per [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309): the group for this tool's product token (`broken-link-checker-cli`) wins over `*`, `*` and `$` patterns are supported, and the longest matching rule decides (Allow wins a tie). robots.txt of every external host is read the same way before its links are checked. Disallowed URLs are listed as skipped, not as broken.
+2. The start page is fetched with GET. Every page on the same origin that is linked with `<a>`/`<area>` (or `<link rel=canonical/alternate>`) is crawled the same way, in the order links are found, until `--max-depth` or `--max-pages` is reached.
+3. Every other URL (images, scripts, stylesheets, external pages, pages past the limits) is checked once with HEAD, then GET if HEAD fails.
 4. All requests share one queue with the concurrency limit and delay.
 
-If robots.txt answers with a 4xx status, there are no restrictions. If it
-times out or answers with a 5xx status, the links are still checked so an
-outage is not hidden; this deviates from RFC 9309, which tells crawlers to
-assume a full disallow.
+If robots.txt answers with a 4xx status, there are no restrictions. If it times out or answers with a 5xx status, the links are still checked so an outage is not hidden; this deviates from RFC 9309, which tells crawlers to assume a full disallow.
 
 ## Exit codes
 
@@ -350,38 +304,24 @@ assume a full disallow.
 
 ## Troubleshooting
 
-**External sites show 403 or 999 (LinkedIn, some Cloudflare sites).** They
-block automated clients, so the link works in a browser but not here. Exclude
-them: `-e 'linkedin\.com' -e 'facebook\.com'`, or use `--skip-external` and
-check internal links only.
+**External sites show 403 or 999 (LinkedIn, some Cloudflare sites).** They block automated clients, so the link works in a browser but not here. Exclude them: `-e 'linkedin\.com' -e 'facebook\.com'`, or use `--skip-external` and check internal links only.
 
-**A server answers HEAD with 200 for pages that are really gone.** Use
-`--method get`.
+**A server answers HEAD with 200 for pages that are really gone.** Use `--method get`.
 
-**Many timeouts on a slow shared host.** Lower the pressure and raise the
-timeout: `-c 1 --delay 500 -t 30000`.
+**Many timeouts on a slow shared host.** Lower the pressure and raise the timeout: `-c 1 --delay 500 -t 30000`.
 
-**The crawl stops early.** Check `--max-depth` and `--max-pages`, and whether
-robots.txt disallows the paths (`--verbose` shows `SKIP` lines). Links that
-are only added by JavaScript are not seen, because pages are not rendered.
+**The crawl stops early.** Check `--max-depth` and `--max-pages`, and whether robots.txt disallows the paths (`--verbose` shows `SKIP` lines). Links that are only added by JavaScript are not seen, because pages are not rendered.
 
-**Self-signed certificate on a local or staging site.** Node rejects it as a
-TLS error. For a trusted internal CA, point Node at it with
-`NODE_EXTRA_CA_CERTS=/path/to/ca.pem`.
+**Self-signed certificate on a local or staging site.** Node rejects it as a TLS error. For a trusted internal CA, point Node at it with `NODE_EXTRA_CA_CERTS=/path/to/ca.pem`.
 
-**Pages behind a login.** Pass a session cookie with
-`-H "Cookie: name=value"`. Be careful not to let the crawler follow logout or
-delete links: exclude them with `-e`.
+**Pages behind a login.** Pass a session cookie with `-H "Cookie: name=value"`. Be careful not to let the crawler follow logout or delete links: exclude them with `-e`.
 
 ## Limits
 
-- Pages are parsed as HTML text and not rendered, so links built by
-  JavaScript, CSS `url()` references and inline `style` backgrounds are not
-  checked.
+- Pages are parsed as HTML text and not rendered, so links built by JavaScript, CSS `url()` references and inline `style` backgrounds are not checked.
 - `#fragment` anchors are not verified against element ids.
 - The page body read for link extraction is capped at 5 MB per page.
 
 ## License
 
-[MIT](LICENSE) © 2026 Muhammad Asim Saleem. Made in Karachi by
-[asimsaleem.dev](https://www.asimsaleem.dev).
+[MIT](LICENSE) © 2026 Muhammad Asim Saleem. Made in Karachi by [asimsaleem.dev](https://www.asimsaleem.dev).
