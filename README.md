@@ -1,11 +1,15 @@
-# broken-link-checker-cli
+# Broken Link Checker CLI: find broken links, 404s and mixed content on any website
 
-**Crawl a website and find every broken link, missing image, dead script or stylesheet, redirect chain and mixed-content warning, with the exact pages that reference them.**
+broken-link-checker-cli is a free, open-source command-line broken link checker for web developers, agencies and site owners that crawls a website and reports every broken link, missing image, dead script or stylesheet, redirect chain and mixed-content warning, with the exact pages that reference them. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+Run it without installing: `npx github:asimcreative/broken-link-checker-cli https://example.com`
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/broken-link-checker-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/broken-link-checker-cli/actions/workflows/ci.yml)
+
+## Sample output
 
 ```text
 $ broken-link-checker-cli https://localhost:8443/
@@ -321,6 +325,32 @@ If robots.txt answers with a 4xx status, there are no restrictions. If it times 
 - Pages are parsed as HTML text and not rendered, so links built by JavaScript, CSS `url()` references and inline `style` backgrounds are not checked.
 - `#fragment` anchors are not verified against element ids.
 - The page body read for link extraction is capped at 5 MB per page.
+
+## FAQ
+
+### Is broken-link-checker-cli free?
+
+Yes. It is open source under the MIT licence, and it has no paid tier, account or API key.
+
+### Does it need anything besides Node.js?
+
+No. It needs Node.js 20 or newer and has zero npm dependencies; it uses only Node built-ins such as `fetch` and `util.parseArgs`.
+
+### Does it respect robots.txt?
+
+Yes, by default. It reads robots.txt for the site and for every external host it checks, honours `Crawl-delay` for the start site, and lists disallowed URLs as skipped instead of broken. `--ignore-robots` turns this off for sites you own.
+
+### Can I use it in cron or CI to fail a build?
+
+Yes. It exits with code `1` when at least one broken link or asset is found, `0` when none is found and `2` for invalid arguments, so cron, GitHub Actions and GitLab CI can act on the result. The Recipes section has ready examples.
+
+### Does it find links added by JavaScript?
+
+No. Pages are parsed as HTML and not rendered, so links built by JavaScript, CSS `url()` references and `#fragment` anchors are not checked.
+
+### Which report formats are there?
+
+A terminal table (default), JSON, CSV with one row per referring page, and Markdown for tickets or client emails, chosen with `-f` and written to a file with `-o`.
 
 ## License
 
