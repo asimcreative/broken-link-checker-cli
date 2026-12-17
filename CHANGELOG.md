@@ -1,22 +1,16 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/).
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## 1.0.1 - 2026-12-16
 
 ### Security
 
-- CSV reports: a test now checks that every formula trigger (`=`, `+`, `-`,
-  `@`, tab, carriage return) is defused with a leading `'` in every column,
-  not only `=` in the error column. The guard itself was already in place;
-  the README now says exactly what it does.
+- CSV reports: a test now checks that every formula trigger (`=`, `+`, `-`, `@`, tab, carriage return) is defused with a leading `'` in every column, not only `=` in the error column. The guard itself was already in place; the README now says exactly what it does.
 
 ### Changed
 
-- README: the static "tests" badge is replaced by a plain note on how to run
-  the tests.
+- README: the static "tests" badge is replaced by a plain note on how to run the tests.
 
 ## 1.0.0 - 2026-12-16
 
@@ -24,30 +18,15 @@ First public release.
 
 ### Added
 
-- CLI `broken-link-checker-cli <url>` that crawls a site from a start URL on
-  the same origin, with `--max-depth` and `--max-pages` limits. A start URL
-  that redirects to another origin (http to https, bare domain to `www`) is
-  followed.
-- Link extraction from `<a href>`, `<area href>`, `<img src/srcset>`,
-  `<source src/srcset>`, `<link href/imagesrcset>` and `<script src>`, with
-  `<base href>`, entity decoding and a spec-compliant `srcset` parser.
-  `preconnect`/`dns-prefetch` hints, `mailto:`, `tel:`, `javascript:` and
-  fragment-only links are skipped.
-- Each unique URL is checked once: HEAD with a GET fallback (or GET only with
-  `--method get`), a per-request timeout, retries with backoff for network
-  errors, `429` and `5xx` (honouring `Retry-After`).
-- Redirects are followed by hand and reported hop by hop. Redirect loops and
-  chains longer than 10 hops are reported as broken.
-- Broken links (4xx, 5xx, DNS, connection, TLS, timeout, invalid URL) are
-  listed with every page that references them.
+- CLI `broken-link-checker-cli <url>` that crawls a site from a start URL on the same origin, with `--max-depth` and `--max-pages` limits. A start URL that redirects to another origin (http to https, bare domain to `www`) is followed.
+- Link extraction from `<a href>`, `<area href>`, `<img src/srcset>`, `<source src/srcset>`, `<link href/imagesrcset>` and `<script src>`, with `<base href>`, entity decoding and a spec-compliant `srcset` parser. `preconnect`/`dns-prefetch` hints, `mailto:`, `tel:`, `javascript:` and fragment-only links are skipped.
+- Each unique URL is checked once: HEAD with a GET fallback (or GET only with `--method get`), a per-request timeout, retries with backoff for network errors, `429` and `5xx` (honouring `Retry-After`).
+- Redirects are followed by hand and reported hop by hop. Redirect loops and chains longer than 10 hops are reported as broken.
+- Broken links (4xx, 5xx, DNS, connection, TLS, timeout, invalid URL) are listed with every page that references them.
 - Mixed content detection: `http://` assets loaded by `https://` pages.
-- robots.txt support per RFC 9309 (user-agent groups, Allow/Disallow,
-  `*` and `$` patterns, longest match, Allow on ties), on by default, plus
-  `Crawl-delay` for the start site. `--ignore-robots` turns it off.
-- Polite crawling: concurrency limit, `--delay` between requests and the
-  User-Agent `broken-link-checker-cli/1.0 (+https://github.com/asimcreative/broken-link-checker-cli)`.
+- robots.txt support per RFC 9309 (user-agent groups, Allow/Disallow, `*` and `$` patterns, longest match, Allow on ties), on by default, plus `Crawl-delay` for the start site. `--ignore-robots` turns it off.
+- Polite crawling: concurrency limit, `--delay` between requests and the User-Agent `broken-link-checker-cli/1.0 (+https://github.com/asimcreative/broken-link-checker-cli)`.
 - `--skip-external`, repeatable `--exclude <regex>` and `--header` options.
 - Reports as table, JSON, CSV and Markdown, to stdout or `--output <file>`.
 - Exit codes: `0` nothing broken, `1` broken links found, `2` usage error.
-- Library API: `checkSite`, `extractLinks`, `RobotsTxt`, `formatReport` and
-  friends.
+- Library API: `checkSite`, `extractLinks`, `RobotsTxt`, `formatReport` and friends.
