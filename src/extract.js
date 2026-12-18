@@ -153,7 +153,15 @@ export function extractLinks(html, pageUrl) {
         if (attrs.srcset) for (const u of parseSrcset(attrs.srcset)) add(u, name, 'srcset', 'asset');
         break;
       case 'script':
+      case 'iframe':
+      case 'audio':
+      case 'track':
+      case 'embed':
         if (attrs.src) add(attrs.src, name, 'src', 'asset');
+        break;
+      case 'video':
+        if (attrs.src) add(attrs.src, name, 'src', 'asset');
+        if (attrs.poster) add(attrs.poster, name, 'poster', 'asset');
         break;
       case 'link': {
         if (!attrs.href) break;

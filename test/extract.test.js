@@ -97,3 +97,23 @@ test('scanTags survives unterminated markup', () => {
   assert.deepEqual(tags[0], ['a', { href: '/x' }]);
   assert.equal(tags[1][0], 'img');
 });
+
+test('extracts iframe, video, audio, track and embed sources as assets', () => {
+  const html = `
+    <iframe src="https://www.youtube.com/embed/abc" title="Video"></iframe>
+    <video src="/media/intro.mp4" poster="/media/intro.jpg" controls>
+      <source src="/media/intro.webm" type="video/webm">
+      <track src="/media/intro.vtt" kind="captions">
+    </video>
+    <audio src="/media/talk.mp3"></audio>
+    <embed src="/files/guide.pdf">`;
+  assert.deepEqual(extractLinks(html, page), [
+    { url: 'https://www.youtube.com/embed/abc', tag: 'iframe', attr: 'src', kind: 'asset' },
+    { url: 'https://example.com/media/intro.mp4', tag: 'video', attr: 'src', kind: 'asset' },
+    { url: 'https://example.com/media/intro.jpg', tag: 'video', attr: 'poster', kind: 'asset' },
+    { url: 'https://example.com/media/intro.webm', tag: 'source', attr: 'src', kind: 'asset' },
+    { url: 'https://example.com/media/intro.vtt', tag: 'track', attr: 'src', kind: 'asset' },
+    { url: 'https://example.com/media/talk.mp3', tag: 'audio', attr: 'src', kind: 'asset' },
+    { url: 'https://example.com/files/guide.pdf', tag: 'embed', attr: 'src', kind: 'asset' },
+  ]);
+});
