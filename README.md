@@ -52,7 +52,7 @@ This tool crawls a site the way a visitor would, checks every URL it finds exact
 ## Features
 
 - **Crawls one site** from a start URL, staying on the same origin, with limits on depth (`--max-depth`) and number of pages (`--max-pages`). If the start URL redirects (http to https, bare domain to `www`), the crawl follows.
-- **Extracts** `<a href>`, `<area href>`, `<img src>`, `<img srcset>`, `<source src/srcset>`, `<link href>` (plus `imagesrcset`) and `<script src>`. Honours `<base href>`, decodes HTML entities, ignores comments and markup inside `<script>`/`<style>`, and skips `mailto:`, `tel:`, `javascript:` and fragment-only links.
+- **Extracts** `<a href>`, `<area href>`, `<img src>`, `<img srcset>`, `<source src/srcset>`, `<link href>` (plus `imagesrcset`), `<script src>`, `<iframe src>`, `<video src/poster>`, `<audio src>`, `<track src>` and `<embed src>`. Honours `<base href>`, decodes HTML entities, ignores comments and markup inside `<script>`/`<style>`, and skips `mailto:`, `tel:`, `javascript:` and fragment-only links.
 - **Checks each unique URL once**, internal and external: `HEAD` first, then a `GET` fallback for servers that reject `HEAD` (common with 403, 404 and 405 answers that are not real).
 - **Redirects** are followed by hand and every hop is reported, so you can update links that go through `301 -> 302 -> 200` chains. Redirect loops and chains longer than 10 hops are reported as broken.
 - **Broken** means a 4xx/5xx status, a DNS failure, a refused or reset connection, a TLS error, a timeout or an href that is not a valid URL.
