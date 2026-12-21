@@ -61,6 +61,7 @@ export async function checkSite(options = {}) {
     retries: o.retries,
     retryDelay: o.retryDelay,
     headers: o.headers,
+    headersFor: startUrl,
   });
   const limit = createLimiter({ concurrency: o.concurrency, delay: o.delay });
   const robots = o.respectRobots

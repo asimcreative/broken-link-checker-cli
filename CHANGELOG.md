@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Link extraction now covers `<iframe src>`, `<video src/poster>`, `<audio src>`, `<track src>` and `<embed src>`, so broken embeds and media files are reported, and `http://` ones on `https://` pages show up as mixed content.
 
+### Security
+
+- Headers given with `--header` (such as `Authorization` for a staging site, or a session `Cookie`) were sent to every external host the site links to. They now go only to the site being checked: the start URL's origin, plus its `www`/non-`www` and `http` to `https` variants, so a redirecting start URL keeps working. A custom `User-Agent` is still sent everywhere.
+
 ## 1.0.1 - 2026-12-16
 
 ### Security

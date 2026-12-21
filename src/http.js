@@ -92,6 +92,21 @@ export function isHtml(contentType) {
   return /\b(text\/html|application\/xhtml\+xml)\b/i.test(contentType || '');
 }
 
+/**
+ * True when url belongs to the same site as siteUrl, so custom headers such
+ * as Authorization or Cookie may be sent to it: the same origin, or the usual
+ * redirect targets of a start URL (http to https, with or without "www.") on
+ * the default ports. Never from https down to http.
+ */
+export function isSameSite(siteUrl, url) {
+  const a = new URL(siteUrl);
+  const b = new URL(url);
+  if (a.origin === b.origin) return true;
+  if (a.port || b.port || (a.protocol === 'https:' && b.protocol === 'http:')) return false;
+  const bare = (host) => host.replace(/^www\./, '');
+  return bare(a.hostname) === bare(b.hostname);
+}
+
 export function createHttp({
   userAgent = DEFAULT_USER_AGENT,
   timeout = 10000,
@@ -99,9 +114,13 @@ export function createHttp({
   retryDelay = 500,
   maxRedirects = 10,
   headers = {},
+  // Custom headers are only sent to this site. null sends them everywhere.
+  headersFor = null,
   maxBodyBytes = 5 * 1024 * 1024,
 } = {}) {
-  const baseHeaders = { 'user-agent': userAgent, ...headers };
+  const publicHeaders = { 'user-agent': headers['user-agent'] ?? userAgent };
+  const siteHeaders = { ...publicHeaders, ...headers };
+  const headersTo = (url) => (headersFor === null || isSameSite(headersFor, url) ? siteHeaders : publicHeaders);
 
   async function send(url, method, accept) {
     let attempt = 0;
@@ -110,7 +129,7 @@ export function createHttp({
         const res = await fetch(url, {
           method,
           redirect: 'manual',
-          headers: { accept, ...baseHeaders },
+          headers: { accept, ...headersTo(url) },
           signal: AbortSignal.timeout(timeout),
         });
         const retryable = res.status === 429 || res.status >= 500;
