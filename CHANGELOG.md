@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Link extraction now covers `<iframe src>`, `<video src/poster>`, `<audio src>`, `<track src>` and `<embed src>`, so broken embeds and media files are reported, and `http://` ones on `https://` pages show up as mixed content.
 
+### Fixed
+
+- Mixed content: an `http://` image, script or icon used several times on the same page was listed, and counted in the summary, once per use. It is now reported once per page and element type, like broken links.
+
 ### Security
 
 - Headers given with `--header` (such as `Authorization` for a staging site, or a session `Cookie`) were sent to every external host the site links to. They now go only to the site being checked: the start URL's origin, plus its `www`/non-`www` and `http` to `https` variants, so a redirecting start URL keeps working. A custom `User-Agent` is still sent everywhere.

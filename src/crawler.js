@@ -33,6 +33,17 @@ export function isMixedContent(pageUrl, link) {
   return link.kind === 'asset' && pageUrl.startsWith('https:') && String(link.url).startsWith('http:');
 }
 
+/**
+ * Adds a mixed content finding to the list, once per page, URL, tag and
+ * attribute, however often the page repeats the element.
+ */
+export function addMixedContent(list, pageUrl, link) {
+  if (!isMixedContent(pageUrl, link)) return;
+  const { url, tag, attr } = link;
+  if (list.some((m) => m.page === pageUrl && m.url === url && m.tag === tag && m.attr === attr)) return;
+  list.push({ page: pageUrl, url, tag, attr });
+}
+
 function toRegExp(pattern) {
   return pattern instanceof RegExp ? pattern : new RegExp(pattern);
 }
@@ -169,7 +180,7 @@ export async function checkSite(options = {}) {
         continue;
       }
       addRef(refs, link.url, ref);
-      if (isMixedContent(pageUrl, link)) mixed.push({ page: pageUrl, url: link.url, tag: link.tag, attr: link.attr });
+      addMixedContent(mixed, pageUrl, link);
       if (isExcluded(link.url)) continue;
       const internal = originOf(link.url) === origin;
       if (!internal && o.skipExternal) continue;
