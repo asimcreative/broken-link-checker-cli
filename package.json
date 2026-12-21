@@ -1,6 +1,6 @@
 {
   "name": "broken-link-checker-cli",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-dependency CLI that crawls a website and finds broken links, broken images, scripts and stylesheets, redirect chains and mixed content. Table, JSON, CSV and Markdown reports for cron and CI.",
   "type": "module",
   "bin": {
