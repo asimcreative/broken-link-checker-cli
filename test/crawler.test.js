@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSite, isMixedContent } from '../src/crawler.js';
+import { addMixedContent, checkSite, isMixedContent } from '../src/crawler.js';
 import { startServer } from './helpers.js';
 
 let site;
@@ -169,4 +169,18 @@ test('custom headers are not sent to external hosts, also not through a redirect
     await own.close();
     await other.close();
   }
+});
+
+test('mixed content is listed once per page, however often the element is repeated', () => {
+  const list = [];
+  const icon = { url: 'http://cdn.example.com/star.png', tag: 'img', attr: 'src', kind: 'asset' };
+  for (let i = 0; i < 5; i++) addMixedContent(list, 'https://example.com/', icon);
+  addMixedContent(list, 'https://example.com/about/', icon);
+  addMixedContent(list, 'https://example.com/', { ...icon, attr: 'srcset' });
+  addMixedContent(list, 'https://example.com/', { ...icon, url: 'https://cdn.example.com/star.png' });
+  assert.deepEqual(list, [
+    { page: 'https://example.com/', url: icon.url, tag: 'img', attr: 'src' },
+    { page: 'https://example.com/about/', url: icon.url, tag: 'img', attr: 'src' },
+    { page: 'https://example.com/', url: icon.url, tag: 'img', attr: 'srcset' },
+  ]);
 });
