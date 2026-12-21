@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHttp, DEFAULT_USER_AGENT } from '../src/http.js';
+import { createHttp, DEFAULT_USER_AGENT, isSameSite } from '../src/http.js';
 import { startServer, closedPort } from './helpers.js';
 
 let server;
@@ -132,4 +132,14 @@ test('describeError gives short single-line messages', async () => {
   assert.equal(describeError(wrap(Object.assign(new Error('line one\nline two'), { code: 'EPROTO' }))), 'EPROTO: line one');
   assert.equal(describeError(new Error('Redirect loop')), 'Redirect loop');
   assert.equal(describeError(new TypeError('bad port')), 'bad port');
+});
+
+test('isSameSite covers the usual start URL redirects but no other host', () => {
+  assert.equal(isSameSite('https://example.com/', 'https://example.com/a'), true);
+  assert.equal(isSameSite('http://example.com/', 'https://www.example.com/'), true);
+  assert.equal(isSameSite('https://www.example.com/', 'https://example.com/'), true);
+  assert.equal(isSameSite('https://example.com/', 'http://example.com/'), false);
+  assert.equal(isSameSite('https://example.com/', 'https://cdn.example.com/'), false);
+  assert.equal(isSameSite('https://example.com/', 'https://example.com:8443/'), false);
+  assert.equal(isSameSite('https://example.com/', 'https://example.com.evil.test/'), false);
 });

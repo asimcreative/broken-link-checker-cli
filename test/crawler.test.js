@@ -149,3 +149,24 @@ test('isMixedContent only flags http assets on https pages', () => {
   assert.equal(isMixedContent(page, { url: 'https://cdn.example.com/a.js', kind: 'asset' }), false);
   assert.equal(isMixedContent('http://example.com/', { url: 'http://cdn.example.com/a.js', kind: 'asset' }), false);
 });
+
+test('custom headers are not sent to external hosts, also not through a redirect', async () => {
+  const other = await startServer(() => ({ '/partner': { body: 'ok' }, '/landing': { body: 'ok' } }));
+  const own = await startServer(() => ({
+    '/': { body: html(`<a href="${other.base}/partner">Partner</a><a href="/go">Go</a><a href="/about">About</a>`) },
+    '/about': { body: html('about') },
+    '/go': { status: 302, headers: { location: `${other.base}/landing` } },
+  }));
+  try {
+    const report = await checkSite({ url: own.base, retries: 0, userAgent: 'test-agent/1.0', headers: { authorization: 'Basic c2VjcmV0', cookie: 'sid=1' } });
+    assert.equal(report.broken.length, 0);
+    assert.ok(own.log.length > 0 && own.log.every((r) => r.headers.authorization === 'Basic c2VjcmV0' && r.headers.cookie === 'sid=1'));
+    assert.equal(other.requests('/partner').length, 1);
+    assert.equal(other.requests('/landing').length, 1);
+    assert.deepEqual(other.log.filter((r) => r.headers.authorization || r.headers.cookie), []);
+    assert.ok(other.log.every((r) => r.headers['user-agent'] === 'test-agent/1.0'));
+  } finally {
+    await own.close();
+    await other.close();
+  }
+});
