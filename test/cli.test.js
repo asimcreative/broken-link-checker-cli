@@ -106,7 +106,7 @@ test('--help and --version', async () => {
   assert.match(io.out, /Usage:\n  broken-link-checker-cli <url> \[options\]/);
   const v = capture();
   assert.equal(await main(['-v'], v), 0);
-  assert.equal(v.out, '1.0.1\n');
+  assert.equal(v.out, '1.1.0\n');
 });
 
 test('parseCli applies defaults', () => {
@@ -116,7 +116,7 @@ test('parseCli applies defaults', () => {
   assert.equal(o.concurrency, 4);
   assert.equal(o.respectRobots, true);
   assert.equal(o.format, 'table');
-  assert.match(o.userAgent, /^broken-link-checker-cli\/1\.0 \(\+https:\/\/github\.com\/asimcreative\/broken-link-checker-cli\)$/);
+  assert.match(o.userAgent, /^broken-link-checker-cli\/1\.1 \(\+https:\/\/github\.com\/asimcreative\/broken-link-checker-cli\)$/);
 });
 
 test('the bin script runs as a process and sets the exit code', async () => {

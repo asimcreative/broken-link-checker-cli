@@ -2,7 +2,7 @@
 // every hop can be reported, and each request gets a timeout and retries.
 
 export const DEFAULT_USER_AGENT =
-  'broken-link-checker-cli/1.0 (+https://github.com/asimcreative/broken-link-checker-cli)';
+  'broken-link-checker-cli/1.1 (+https://github.com/asimcreative/broken-link-checker-cli)';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

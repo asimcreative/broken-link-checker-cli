@@ -139,7 +139,7 @@ SKIP      https://localhost:8443/wp-admin/  (robots.txt)
 | `--skip-external` | off | Do not check links that leave the site's origin. |
 | `-e, --exclude <regex>` | none | Do not check or crawl URLs matching the JavaScript regular expression. Repeatable. |
 | `-H, --header <h>` | none | Extra header, `"Name: value"`. Repeatable. Useful for staging sites behind basic auth. Sent only to the site being checked, never to external hosts. |
-| `--user-agent <ua>` | `broken-link-checker-cli/1.0 (+https://github.com/asimcreative/broken-link-checker-cli)` | User-Agent header. robots.txt rules are matched against the name before the `/`. |
+| `--user-agent <ua>` | `broken-link-checker-cli/1.1 (+https://github.com/asimcreative/broken-link-checker-cli)` | User-Agent header. robots.txt rules are matched against the name before the `/`. |
 | `--ignore-robots` | off | Do not fetch or obey robots.txt. Only use this on sites you own. |
 | `-f, --format <f>` | `table` | `table`, `json`, `csv` or `markdown`. |
 | `-o, --output <file>` | stdout | Write the report to a file. A one-line summary still goes to stderr. |
