@@ -2,12 +2,13 @@
 
 broken-link-checker-cli is a free, open-source command-line broken link checker for web developers, agencies and site owners that crawls a website and reports every broken link, missing image, dead script or stylesheet, redirect chain and mixed-content warning, with the exact pages that reference them. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-Run it without installing: `npx github:asimcreative/broken-link-checker-cli https://example.com`
+Run it without installing: `npx @asimcreative/broken-link-checker-cli https://example.com`
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/broken-link-checker-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/broken-link-checker-cli/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@asimcreative/broken-link-checker-cli.svg)](https://www.npmjs.com/package/@asimcreative/broken-link-checker-cli)
 
 ## Sample output
 
@@ -67,13 +68,13 @@ This tool crawls a site the way a visitor would, checks every URL it finds exact
 Run it once without installing:
 
 ```bash
-npx github:asimcreative/broken-link-checker-cli https://example.com
+npx @asimcreative/broken-link-checker-cli https://example.com
 ```
 
 Install the command globally:
 
 ```bash
-npm install -g github:asimcreative/broken-link-checker-cli
+npm install -g @asimcreative/broken-link-checker-cli
 broken-link-checker-cli https://example.com
 ```
 
@@ -221,7 +222,7 @@ broken,404,https://localhost:8443/pricing-2024,https://localhost:8443/pricing-20
 
 ```cron
 # Mondays at 07:00. cron mails any output, and the command prints nothing when all links work.
-0 7 * * 1  cd /home/user && npx -y github:asimcreative/broken-link-checker-cli https://client-site.com -f markdown -o /tmp/links.md 2>/dev/null || cat /tmp/links.md
+0 7 * * 1  cd /home/user && npx -y @asimcreative/broken-link-checker-cli https://client-site.com -f markdown -o /tmp/links.md 2>/dev/null || cat /tmp/links.md
 ```
 
 ### Many client sites in one go
@@ -243,7 +244,7 @@ GitHub Actions step:
 
 ```yaml
 - name: Check links on staging
-  run: npx -y github:asimcreative/broken-link-checker-cli https://staging.example.com --skip-external -f markdown -o links.md
+  run: npx -y @asimcreative/broken-link-checker-cli https://staging.example.com --skip-external -f markdown -o links.md
 - name: Keep the report
   if: always()
   uses: actions/upload-artifact@v4
@@ -258,7 +259,7 @@ GitLab CI job:
 links:
   image: node:22-alpine
   script:
-    - npx -y github:asimcreative/broken-link-checker-cli "$STAGING_URL" -f json -o links.json
+    - npx -y @asimcreative/broken-link-checker-cli "$STAGING_URL" -f json -o links.json
   artifacts:
     when: always
     paths: [links.json]
@@ -282,7 +283,7 @@ broken-link-checker-cli https://example.com -f json | jq -r '.broken[] | "\(.sta
 ### Use it as a library
 
 ```js
-import { checkSite, formatReport } from 'broken-link-checker-cli';
+import { checkSite, formatReport } from '@asimcreative/broken-link-checker-cli';
 
 const report = await checkSite({ url: 'https://example.com', maxDepth: 2, concurrency: 2 });
 console.log(report.stats);
