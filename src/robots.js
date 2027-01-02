@@ -29,9 +29,13 @@ function compilePattern(path) {
 }
 
 // Percent-encode characters that a server would see encoded, so a rule
-// written as "/caf\u00e9" matches the request path "/caf%C3%A9".
+// written as "/caf\u00e9" matches the request path "/caf%C3%A9". The "u" flag
+// keeps emoji and other surrogate pairs whole, and existing escapes are
+// upper-cased so "%c3%a9" and "%C3%A9" compare equal.
 function encodePath(path) {
-  return path.replace(/[^\x21-\x7e]/g, (ch) => encodeURIComponent(ch));
+  return path
+    .replace(/[^\x21-\x7e]/gu, (ch) => encodeURIComponent(ch))
+    .replace(/%[0-9a-f]{2}/gi, (escape) => escape.toUpperCase());
 }
 
 export function parseRobots(text) {
