@@ -89,6 +89,19 @@ test('/robots.txt is always allowed and rules match encoded paths', () => {
   assert.equal(robots.isAllowed(url('/other'), UA), false);
 });
 
+test('a rule with an emoji does not break the rest of the file', () => {
+  const robots = new RobotsTxt('User-agent: *\nDisallow: /admin\nDisallow: /\u{1F600}\n');
+  assert.equal(robots.isAllowed(url('/admin'), UA), false);
+  assert.equal(robots.isAllowed(url('/%F0%9F%98%80'), UA), false);
+  assert.equal(robots.isAllowed(url('/about'), UA), true);
+});
+
+test('percent-encoding matches in either letter case', () => {
+  const robots = new RobotsTxt('User-agent: *\nDisallow: /caf%c3%a9\nDisallow: /a%2Fb\n');
+  assert.equal(robots.isAllowed(url('/caf%C3%A9'), UA), false);
+  assert.equal(robots.isAllowed(url('/a%2fb'), UA), false);
+});
+
 test('crawlDelay comes from the matching group', () => {
   const robots = new RobotsTxt('User-agent: *\nCrawl-delay: 1.5\nDisallow: /x\n');
   assert.equal(robots.crawlDelay(UA), 1.5);

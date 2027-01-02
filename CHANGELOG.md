@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- robots.txt: a rule containing an emoji or another character outside the Basic Multilingual Plane made parsing fail, and the whole file was then ignored, so disallowed URLs were requested. Rules written with lowercase percent-escapes, such as `/caf%c3%a9`, also did not match.
+
 ## 1.1.1 - 2026-12-31
 
 Published from GitHub Actions with npm provenance, so npm shows where and how this version was built.
